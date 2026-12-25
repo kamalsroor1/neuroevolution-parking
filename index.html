@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- الكاتب: Kamal Sroor (https://github.com/kamalsroor1) -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سواق بيتعلم: الركنة</title>
+  <meta name="description" content="عربية بتتعلم تركن لوحدها من الصفر بشبكة عصبية، 3D وقدامك لايف.">
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="train" data-game="parking">
+  <header>
+    <h1>سواق بيتعلم</h1>
+    <div class="seg" role="group" aria-label="الوضع" id="modes">
+      <button data-mode="train" aria-pressed="true">درّبه</button>
+      <button data-mode="watch" aria-pressed="false">اتفرج عليه</button>
+      <button data-mode="race" aria-pressed="false">اركن إنت</button>
+    </div>
+    <p class="score">نجح في <b id="score">0</b> من 8 مستويات</p>
+    <button class="ghost" id="help-open">إزاي بيتعلم؟</button>
+  </header>
+  <nav class="maps" aria-label="المستويات" id="maps"></nav>
+
+  <main>
+    <section class="play" aria-label="الساحة">
+      <div>
+        <div class="hud train-only watch-too"><div class="big" id="h-title"></div><div id="h-mid"></div><div id="h-best"></div><p class="banner" id="banner" hidden></p></div>
+        <div class="hud race-only"><div class="big" id="r-title"></div><div><b id="r-time">0.0</b> ث</div><div id="r-near"></div></div>
+        <div class="stage">
+          <canvas id="scene" aria-label="ساحة الركن"></canvas>
+          <div class="result" id="no3d" hidden><h2>الـ 3D مقفول</h2><p>المتصفح ده مش مشغّل WebGL. شغّل «تسريع الهاردوير» من الإعدادات أو افتحها من متصفح تاني.</p></div>
+          <div class="fit" id="fit" data-ok="false"><span>دقة الركنة</span><b id="fit-v">0%</b><div class="meter"><i id="fit-bar"></i></div><small id="fit-d"></small></div>
+          <div class="result train-only" id="pass" hidden>
+            <h2 id="pass-title"></h2>
+            <p id="pass-text"></p>
+            <div class="row"><button class="primary" id="next"></button><button class="ghost" id="solo">اتفرج عليه لوحده</button><button class="ghost" id="stay">كمّل تدريب هنا</button></div>
+          </div>
+          <div class="result race-only" id="result" hidden>
+            <h2 id="res-title"></h2>
+            <p id="res-text"></p>
+            <button class="primary" id="again">جرّب تاني</button>
+          </div>
+          <div class="pads race-only">
+            <div><button data-key="left" aria-label="شمال">◀</button><button data-key="right" aria-label="يمين">▶</button></div>
+            <div><button data-key="down">ورا</button><button data-key="up">قدام</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="primary train-only watch-too" id="pause">وقّف</button>
+        <div class="field train-only watch-too"><span>السرعة</span>
+          <div class="seg" role="group" aria-label="سرعة التدريب" id="speeds">
+            <button data-speed="0.25" dir="ltr">¼×</button><button data-speed="0.5" dir="ltr">½×</button><button data-speed="1" dir="ltr" aria-pressed="true">1×</button><button data-speed="2" dir="ltr">2×</button><button data-speed="4" dir="ltr">4×</button><button data-speed="16" dir="ltr">16×</button><button data-speed="max" class="train-only">أقصى</button>
+          </div>
+        </div>
+        <div class="field"><span>الكاميرا</span>
+          <div class="seg" role="group" aria-label="الكاميرا" id="views">
+            <button data-view="angle" aria-pressed="true">بزاوية</button><button data-view="top">من فوق</button><button data-view="chase">ورا العربية</button>
+          </div>
+        </div>
+        <button class="ghost danger train-only" id="reset">ابدأ من الصفر</button>
+        <p class="keys race-only">سوق بالأسهم. <kbd>↑</kbd> قدام و<kbd>↓</kbd> ورا، و<kbd>R</kbd> من الأول</p>
+      </div>
+
+      <div class="learning">
+        <section class="panel">
+          <h2>بيتحسن قد إيه؟</h2>
+          <p class="sub">درجة الركنة من 100، والـ 100 يعني ركن صح من كل الأماكن اللي جرّبها</p>
+          <div id="chart" class="chart"></div>
+          <details><summary>الأرقام في جدول</summary><div class="tbl"><table id="gens"><thead><tr><th>الجيل</th><th>الأحسن</th><th>المتوسط</th><th>محاولات ركنت</th><th>دقتهم</th></tr></thead><tbody></tbody></table></div></details>
+        </section>
+        <section class="panel">
+          <h2>سجل التعلم</h2>
+          <ol id="log" class="log"></ol>
+        </section>
+      </div>
+    </section>
+
+    <aside class="panel mind" aria-label="عقل العربية">
+      <div class="who"><h2>جوه دماغ العربية الصفرا</h2><p class="sub" id="who"></p></div>
+      <div class="say"><p id="say"></p><p id="why"></p></div>
+      <canvas id="net" aria-label="الشبكة العصبية شغالة لايف"></canvas>
+      <div class="effects" id="effects"></div>
+      <p class="legend"><span><i class="plus"></i>بيزقّ يمين أو قدام</span><span><i class="minus"></i>بيزقّ شمال أو ورا</span></p>
+      <div class="toggles">
+        <label><input type="checkbox" id="t-rays" checked> الحساسات</label>
+        <label><input type="checkbox" id="t-trail" checked> خط السير</label>
+        <label><input type="checkbox" id="t-crowd" checked> باقي العقول</label>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="help">
+    <h2>إزاي بيتعلم يركن؟</h2>
+    <p>الدرجة هنا على الدقة مش السرعة:</p>
+    <ol>
+      <li><b>بتشوف.</b> 8 حساسات حوالين العربية زي حساسات الركن، ومعاهم مكان الركنة فين بالنسبة لها، وميلها، وسرعتها.</li>
+      <li><b>بتقرر.</b> الأرقام بتعدّي على 9 خلايا، وبيطلع قرارين: الدركسيون، وقدام ولا ورا.</li>
+      <li><b>بتجرّب.</b> كل عقل بيحاول يركن من 3 أماكن مختلفة في نفس الجيل. درجته على قربه من المكان وعدلته، وبتقل لو خبط.</li>
+      <li><b>بتتطور.</b> الأحسن بيعدّي للجيل اللي بعده بتغييرات عشوائية صغيرة.</li>
+      <li><b>بتمتحن.</b> أحسن عقل بيبدأ من 5 أماكن عمره ما اتدرب عليها، ولازم يركن الخمسة صح. لو سقط بيذاكر الأماكن اللي غلط فيها.</li>
+    </ol>
+    <h3>الركنة بتتحسب صح لما</h3>
+    <p>العربية تقف جوه الخطوط: أقل من نص متر بالطول، و35 سم بالعرض، و8 درجات ميل.</p>
+    <h3>دقة الركنة بتتحسب إزاي؟</h3>
+    <p>هي قد إيه من جسم العربية فوق المكان المظبوط بالظبط، في النص ومعدولة. 100% يعني ولا سنتي بره. والأدق بياخد درجة أعلى في التدريب.</p>
+    <h3>العربيات الشفافة</h3>
+    <p>دي باقي العقول وهي بتجرب. الأبيض لسه بيحاول، والأخضر ركن، والأحمر الباهت خبط. اسحب بالماوس عشان تلف الكاميرا، ودوس على أي عربية تشوف دماغها.</p>
+    <h3>عايز تشوف عربية واحدة بس؟</h3>
+    <p>بعد ما يتدرب دوس «اتفرج عليه» فوق. أحسن عقل هيركن لوحده، وكل مرة من مكان جديد.</p>
+    <form method="dialog"><button class="primary">تمام</button></form>
+  </dialog>
+
+  <script src="lib/three.min.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/car.js"></script>
+  <script src="js/brain.js"></script>
+  <script src="js/evolution.js"></script>
+  <script src="js/colors.js"></script>
+  <script src="js/panels.js"></script>
+  <script src="js/world3d.js"></script>
+  <script src="js/parking/lot.js"></script>
+  <script src="js/parking/pretrained.js"></script>
+  <script src="js/parking/scene.js"></script>
+  <script src="js/parking/main.js"></script>
+</body>
+</html>
