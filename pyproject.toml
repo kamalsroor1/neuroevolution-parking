@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuroevolution-parking"
+version = "1.0.0"
+description = "Cars that learn to park from scratch with neural networks and a genetic algorithm, in 3D"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Kamal Sroor" }]
+keywords = ["machine-learning", "neuroevolution", "genetic-algorithm", "neural-network", "simulation"]
+dependencies = ["numpy>=1.26", "panda3d>=1.10.14", "pillow>=10.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+neuro-parking = "neuro_parking.cli:main"
+
+[project.urls]
+Repository = "https://github.com/kamalsroor1/neuroevolution-parking"
+
+[tool.setuptools.package-data]
+neuro_parking = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "NPY", "SIM"]

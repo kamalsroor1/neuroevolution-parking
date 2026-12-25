@@ -1,62 +1,116 @@
-<div dir="rtl">
+# Neuroevolution Parking
 
-# سواق بيتعلم: الركنة
+[![tests](https://github.com/kamalsroor1/neuroevolution-parking/actions/workflows/tests.yml/badge.svg)](https://github.com/kamalsroor1/neuroevolution-parking/actions/workflows/tests.yml)
+![python](https://img.shields.io/badge/python-3.11%2B-blue)
 
-لعبة ركن 3D في المتصفح. العربية بتتعلم تركن لوحدها من الصفر بشبكة عصبية وخوارزمية جينية، وبتشوف بتفكر إزاي ودقة ركنتها كام في المية.
+Cars that teach themselves to park, from driving straight into a bay to tight parallel parking. A small neural network
+drives each car and a genetic algorithm improves the networks over generations. Every result is measured: how often the
+car parks from starts it has never seen, and how precisely it sits in the bay.
 
-**الكاتب:** [Kamal Sroor](https://github.com/kamalsroor1)
+The network, the genetic algorithm, the car physics and the 3D scenes are written from scratch in Python, with NumPy
+for the maths and Panda3D for rendering. No machine-learning framework and no downloaded assets.
 
-![التدريب](docs/train.png)
+![A trained network parallel parking](docs/champion.webp)
 
-## فيها إيه
+## Highlights
 
-- **8 مستويات:** ادخل عدل، بين عربيتين، لف وادخل، ركنة مايلة، الجراج، ادخل بضهرك، ركنة الصف، صف ضيق.
-- **درّبه:** جيل من 80 عقل، كل واحد بيجرّب من 3 أماكن.
-- **اتفرج عليه:** عربية واحدة بيسوقها العقل اللي اتدرب.
-- **اركن إنت:** اركن بالأسهم جنب الـ AI وقارن الدقة والوقت.
-- **دقة الركنة:** نسبة جسم العربية اللي فوق المكان المظبوط بالظبط، لايف.
-- **طريقة التفكير:** الشبكة لايف، وتأثير كل حساس، وجملة بتشرح القرار.
+- **Tested on unseen starts.** The bundled networks park in 97% to 100% of 1,000 new random starts per level.
+- **Measured precision.** Accuracy is the share of the car's footprint that covers the ideal position.
+- **Explainable.** The side panel shows live activations, the action in plain words, and how much each input influenced
+  it, measured by replacing one input at a time with its typical value.
+- **Vectorised.** All 240 cars of a generation are simulated together in NumPy arrays: sensors, network, physics and
+  collisions.
 
-![ركنة الصف](docs/play.png)
+![A generation in training](docs/training.webp)
 
-## التشغيل
+## Quick start
 
-افتح `index.html` في متصفح فيه WebGL. مفيش تثبيت ولا إنترنت.
+```bash
+git clone https://github.com/kamalsroor1/neuroevolution-parking.git
+cd neuroevolution-parking
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e .
 
-## إزاي بيتعلم
-
-1. **العقل:** 13 مدخل (8 حساسات، ومكان الركنة بالطول والعرض، والميل، والاتجاه، والسرعة) ثم 9 خلايا ثم قرارين (دركسيون وبدال).
-2. **الدرجة:** على القرب من المكان والعدلة، ولو ركن فالأدق أحسن وبعده الأسرع.
-3. **الامتحان:** 5 بدايات جديدة ولازم يركنهم كلهم. لو سقط بيذاكر الأماكن اللي غلط فيها.
-4. النجاح في الامتحان مش معناه 100%، ممكن يغلط بعدها كل كام مرة.
-
-## الملفات
-
-| ملف | بيعمل إيه |
-| --- | --- |
-| `js/parking/lot.js` | المستويات والفيزيا والتقييم. عشان تضيف مستوى، زوّده هنا |
-| `js/parking/scene.js` | رسم ساحة الركن |
-| `js/parking/main.js` | تشغيل اللعبة والتدريب والحفظ |
-| `js/parking/pretrained.js` | عقل جاهز لكل مستوى، متولد من `tools/train-park.js` |
-| `js/brain.js` | الشبكة العصبية وتفسير القرار |
-| `js/evolution.js` | التطور من جيل لجيل |
-| `js/world3d.js` | أساس الـ 3D: إضاءة وكاميرا وموديل العربية |
-| `js/panels.js` | لوحات الشبكة والحساسات والمنحنى |
-| `js/track.js`، `js/car.js`، `js/colors.js` | أساسيات مشتركة مع لعبة السباق |
-
-</div>
-
-## Commands
-
-```sh
-node --test                  # tests
-node tools/train-park.js 4   # retrain the ready-made brains
+neuro-parking view                                  # watch training live
+neuro-parking view --mode demo --level tight        # watch a trained champion
+neuro-parking view --mode park --level garage       # park against it
+neuro-parking train                                 # train without a window
+neuro-parking evaluate                              # print the results table
 ```
 
-## English summary
+| Key | Action | Key | Action |
+|---|---|---|---|
+| `1` `2` `3` | Train, demo, park yourself | `+` `-` | Simulation speed |
+| `N` `P` | Next or previous level | `Space` | Pause |
+| `C` | Change the camera | `R` | Restart |
+| Arrows | Drive in park mode | `Esc` | Quit |
 
-A 3D browser game where a car learns to park from scratch using a small neural network (13-9-2) evolved by a genetic algorithm, across 8 levels. It shows live parking accuracy and explains each decision. Plain JavaScript, no build step, works offline. Written by Kamal Sroor.
+## Results
 
-## Credits
+Success rate and mean accuracy over 1,000 random starts per level that were not used in training.
 
-three.js r159 (MIT, `lib/three.LICENSE`). Fonts: Alexandria and Lalezar (SIL OFL, `assets/fonts`).
+| Level | Generations | Parked | Accuracy |
+|---|---:|---:|---:|
+| 1. Straight In | 26 | 100.0% | 94.9% |
+| 2. Between Two Cars | 63 | 98.7% | 93.4% |
+| 3. Turn In | 60 | 100.0% | 82.6% |
+| 4. Angled Bay | 25 | 97.3% | 87.9% |
+| 5. Garage | 39 | 100.0% | 84.5% |
+| 6. Reverse In | 50 | 97.6% | 91.7% |
+| 7. Parallel Parking | 35 | 99.5% | 93.5% |
+| 8. Tight Parallel | 253 | 98.1% | 88.1% |
+
+| | |
+|---|---|
+| ![Angled Bay](docs/angled.png) | ![Garage](docs/garage.png) |
+| ![Tight Parallel from above](docs/tight.png) | ![Turn In](docs/turn.png) |
+
+## How it works
+
+1. **Sense.** Eight distance sensors, the position and angle of the bay relative to the car, and the speed give 13
+   inputs.
+2. **Decide.** A fully connected `13-9-2` network with tanh activations outputs steering and pedal, forward or reverse.
+   It has 146 weights.
+3. **Score.** Getting closer to the bay earns up to about 1 point and parking earns 1.5 to 2, more for precision and
+   speed. Each network's score is its average over three random starts.
+4. **Evolve.** The best 5% survive unchanged. The rest are bred with tournament selection, uniform crossover and
+   Gaussian mutation, plus 5% new random networks for diversity.
+5. **Examine.** To move on, a champion must park from at least 97% of 200 new starts. Starts it fails are practised in
+   the next generation.
+
+The exam size matters. With only five cars per exam, some champions passed by luck and later parked in barely half of
+new starts. Raising it to 200 made training longer but the results reliable.
+
+```
+src/neuro_parking/
+├── network.py      a population of networks evaluated in one batch
+├── evolution.py    the genetic algorithm
+├── levels.py       the eight car parks and their random starts
+├── simulation.py   sensors, bicycle-model physics, collisions, accuracy and scoring
+├── training.py     curriculum, exams, saving and loading
+├── cli.py          view, train and evaluate commands
+└── viewer/         3D scenes, shaders, cameras and the decision panel
+```
+
+## Limitations
+
+- Each level has its own champion. There is no single network for all of them.
+- On most levels a few starts in a hundred still fail.
+- The surroundings are static and the sensors are noise-free.
+- The live view uses a quick five-car exam so that levels change often. `neuro-parking train` uses the strict one.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest
+ruff check .
+python scripts/render_media.py   # rebuild the images on this page
+```
+
+## Author
+
+**Kamal Sroor** · [github.com/kamalsroor1](https://github.com/kamalsroor1)
+
+See also [Neuroevolution Racing](https://github.com/kamalsroor1/neuroevolution-racing), where the same approach learns to
+drive ten race tracks.
